@@ -134,6 +134,7 @@ ansible-playbook -i ./etc/ansible/hosts localhost.yml
 3. dotfiles の `scripts/install.sh` でリンクする。既存の実ファイルと別のリンクは `~/.local/state/dotfiles/backups/` に退避される
    - `~/.claude` が別のハーネスへの symlink になっている Mac では install.sh が何も変えずに中止する。Claude Code の設定を別の置き先に入れるときは `-e dotfiles_claude_dir=~/.claude-personal` を付け、`CLAUDE_CONFIG_DIR=~/.claude-personal claude` で起動する
 4. mise のグローバル設定 (dotfiles の `home/.config/mise/config.toml`) にあるツールを `mise install` で入れる
+5. iTerm が入っていれば、AI 用プロファイル `iterm/DynamicProfiles/ai.json` を iTerm の読み込み先にリンクする
 
 ### Node.js / Python / Go (mise)
 
@@ -152,3 +153,15 @@ ansible が使う Python は MacPorts のもの (`py313-ansible` の依存) で�
 ### iTerm2
 
 プロファイルは `iterm/iterm_profile.json` を Settings > Profiles > Other Actions... > Import JSON Profiles... で読み込む。全体の設定は Settings > General > Settings > Load settings from a custom folder or URL に `iterm/` を指定する (`com.googlecode.iterm2.plist` を読む)。背景画像は `iterm/assets/` にある。
+
+#### AI 用プロファイル
+
+`iterm/DynamicProfiles/ai.json` は、Claude Code などを動かすときに選ぶ `AI` プロファイル。playbook が `~/Library/Application Support/iTerm2/DynamicProfiles/setup-mac-ai.json` にリンクし、iTerm が自動で読み込む (Import は要らない)。既定のプロファイルは変えないので、使うときに Profiles メニューから `AI` を選ぶ。
+
+| 設定 | 値 | 理由 |
+|---|---|---|
+| 通知 (`BM Growl`・`Send Terminal Generated Alerts`) | 有効 | Claude Code が送る、承認待ちや完了の通知を macOS に出す |
+| マウスレポート (`Mouse Reporting`) | 有効 | Claude Code の全画面表示 (`/tui fullscreen`) で、ホイールのスクロールとクリックを使う |
+| スクロールバック (`Scrollback Lines`) | 10000 行 | 全画面表示を使わないときに、長い出力をさかのぼる |
+
+書いていない項目 (フォント・色・Option キーなど) は、そのときの既定プロファイルの値を引き継ぐ。値を変えるときは `ai.json` を編集する。iTerm の設定画面で変えても、このファイルには書き戻されない。

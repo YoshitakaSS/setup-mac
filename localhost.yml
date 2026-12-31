@@ -14,6 +14,7 @@
     # ~/.claude が別のハーネスへの symlink になっている Mac (会社の Mac など) では install.sh が中止するので、
     # -e dotfiles_claude_dir=~/.claude-personal のように別の置き先を指定する
     dotfiles_claude_dir: ""
+    iterm_dynamic_profiles_dir: "{{ ansible_env.HOME }}/Library/Application Support/iTerm2/DynamicProfiles"
     # 以前このリポジトリの dotfiles/ を指していたリンク。dotfiles/ を消したので、残っていれば外す
     stale_links:
       - "{{ ansible_env.HOME }}/dotfiles"
@@ -59,3 +60,23 @@
       register: mise_install
       changed_when: mise_install.stderr is search('installed [1-9]')
       when: mise_check.rc == 0
+
+    # iTerm は DynamicProfiles に置いたファイルを自動で読み込む。iTerm が無い Mac (サーバー用など) では何もしない
+    - name: Check iTerm
+      stat:
+        path: /Applications/iTerm.app
+      register: iterm_app
+
+    - name: Create iTerm DynamicProfiles directory
+      file:
+        path: "{{ iterm_dynamic_profiles_dir }}"
+        state: directory
+        mode: "0755"
+      when: iterm_app.stat.exists
+
+    - name: Link iTerm AI profile
+      file:
+        src: "{{ playbook_dir }}/iterm/DynamicProfiles/ai.json"
+        dest: "{{ iterm_dynamic_profiles_dir }}/setup-mac-ai.json"
+        state: link
+      when: iterm_app.stat.exists

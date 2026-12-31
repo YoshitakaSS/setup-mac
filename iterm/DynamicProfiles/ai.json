@@ -1,0 +1,13 @@
+{
+  "Profiles": [
+    {
+      "Name": "AI",
+      "Guid": "setup-mac-ai",
+      "BM Growl": true,
+      "Send Terminal Generated Alerts": true,
+      "Mouse Reporting": true,
+      "Unlimited Scrollback": false,
+      "Scrollback Lines": 10000
+    }
+  ]
+}
